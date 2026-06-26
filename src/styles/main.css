@@ -1,0 +1,307 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow: hidden;
+  user-select: none;
+  background: #1a1a2e;
+  font-family: system-ui, sans-serif;
+}
+
+#game-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#floor-layer,
+#object-layer {
+  position: absolute;
+  pointer-events: none;
+}
+
+#floor-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--tile-noise);
+  background-size: 64px 64px;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.character-defs,
+.tree-defs,
+.loot-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tile {
+  position: absolute;
+  width: 64px;
+  height: 32px;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  transform: translate(-50%, -50%);
+  contain: strict;
+}
+
+:root {
+  --tile-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.tile--grass {
+  background-color: #4a9e4a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.tile--sand {
+  background-color: #c9b87a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.tile--dirt {
+  background-color: #8b6b4a;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.tile--moss {
+  background-color: #3d7a4a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.tile--obstructed {
+  background-color: #552e2e;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.38);
+}
+
+.character {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 36px;
+  will-change: transform;
+}
+
+.character__svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  transition: transform 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+
+.character--ko .character__svg {
+  animation: ko-spin 1.2s linear infinite;
+  filter: grayscale(0.85) brightness(0.75)
+    drop-shadow(0 0 6px rgba(255, 60, 60, 0.6));
+  opacity: 0.75;
+}
+
+.character--ko::before {
+  content: "💫";
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 16px;
+  animation: ko-stars 0.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.character--ko::after {
+  content: "KO";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #ff5555;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+  animation: ko-blink 0.45s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes ko-spin {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes ko-stars {
+  from {
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  to {
+    transform: translateX(-50%) translateY(-4px) scale(1.15);
+  }
+}
+
+@keyframes ko-blink {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.tree {
+  position: absolute;
+  width: 48px;
+  height: 64px;
+  /* Trunk base sits on the tile center. */
+  transform: translate(-50%, -100%);
+}
+
+.tree__svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
+}
+
+#hud {
+  position: fixed;
+  top: 16px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 24px;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.hud__panel {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 14px;
+  backdrop-filter: blur(4px);
+}
+
+.hud__panel--blue {
+  border: 1px solid rgba(74, 144, 217, 0.6);
+}
+
+.hud__panel--orange {
+  border: 1px solid rgba(232, 148, 58, 0.6);
+}
+
+.hud__label {
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.hud__coins {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.hud__ko {
+  font-weight: 700;
+  font-size: 13px;
+  color: #ff6666;
+  animation: ko-blink 0.45s ease-in-out infinite alternate;
+}
+
+.loot-box {
+  position: absolute;
+  width: 64px;
+  height: 56px;
+  /* Crate base sits on the tile center, same as trees. */
+  transform: translate(-50%, -75%);
+}
+
+.loot-box__svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
+}
+
+.loot-box__hp-track {
+  position: absolute;
+  left: 50%;
+  top: 0%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.loot-box__hp {
+  height: 100%;
+  width: 100%;
+  background: #e84a4a;
+  border-radius: 2px;
+  transition: width 0.1s ease-out;
+}
+
+.loot-box--destroyed {
+  display: none;
+}
+
+.coin {
+  position: absolute;
+  width: 20px;
+  transform: translate(-50%, -75%);
+}
+
+.coin--jumping {
+  transition: left 0.45s cubic-bezier(0.22, 0.85, 0.35, 1),
+    top 0.45s cubic-bezier(0.55, 0.05, 0.75, 0.9);
+}
+
+.coin--jumping .coin__svg {
+  animation: coin-jump-arc 0.45s ease-out forwards;
+}
+
+.coin__svg {
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+  animation: coin-bob 1.2s ease-in-out infinite;
+}
+
+@keyframes coin-jump-arc {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-18px) scale(1.15);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes coin-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
